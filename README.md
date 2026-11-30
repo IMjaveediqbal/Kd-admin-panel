@@ -35,10 +35,12 @@ Canonical Backend Option B was approved on 2026-12-01. See [ADR 0001](docs/decis
 - [x] Strict TypeScript, lint/build scripts, security headers, and environment example.
 - [ ] Dependency lockfile and CI verification.
 - [ ] Revalidate and promote Website foundation branch.
-- [ ] Canonical OpenAPI contract, verified route wrappers, and authentication/session integration.
+- [x] Initial OpenAPI 3.1 contract baseline drafted (design only; not yet published by a running backend).
+- [ ] Reconcile contract operations against implemented backend routes; add generated typed wrappers and authentication/session integration.
 - [x] Website route-tree inventory and integration-readiness audit (documentation only; no live integration).
 - [x] Website admin-route source security review (not a penetration test).
 - [ ] Backend Admin/Super Admin role model and MFA.
+- [ ] Canonical backend repository/service ownership and implementation scaffold.
 - [ ] Real health/overview endpoints and operational modules.
 - [ ] Staging, backup/restore, security, and release gates.
 
@@ -75,7 +77,8 @@ A server-only transport helper is available at `src/lib/server/canonical-api.ts`
 
 - [System overview](docs/architecture/overview.md)
 - [Canonical backend target](docs/architecture/canonical-backend-target.md)
-- [API contract](docs/architecture/api-contract.md)
+- [API contract overview](docs/architecture/api-contract.md)
+- [OpenAPI 3.1 v1 contract baseline](docs/api/openapi-v1.yaml)
 - [Integration readiness audit](docs/architecture/integration-readiness-audit.md)
 - [Website admin route security review](docs/security/website-admin-route-review.md)
 - [Sync integrity protocol](docs/architecture/sync-integrity-protocol.md)
