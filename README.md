@@ -1,24 +1,45 @@
 # KDA Admin Panel
 
-A separate, dark-mode administration application for the Khowar Dataset ecosystem.
+A separate, dark-first administration application for the Khowar Dataset ecosystem.
 
 ## Product boundaries
 
-- **KDA Android**: offline-first contributor data collection.
-- **KD Website**: public-facing website and contributor-facing web experiences.
-- **KDA Admin Panel**: privileged operational interface for dataset governance and platform administration.
-- **Shared backend/API**: the single source of truth for identity, authorization, contributions, validation, storage metadata, synchronization state, audit events, and analytics.
+- **KDA Android:** offline-first contributor data collection.
+- **KD Website:** public website and contributor-facing workflows.
+- **KDA Admin Panel:** privileged operational interface for dataset governance and platform administration.
+- **Canonical backend:** PostgreSQL-backed modular monolith, versioned HTTPS API, private object storage, and durable workers.
 
-The Admin Panel must not create a second dataset or connect directly to production databases or object storage. All privileged operations go through authenticated, authorized backend APIs.
+The three applications are independently deployable and share one authoritative backend and dataset. The Admin Panel must never create a second dataset or connect directly to production databases, Firebase, or object storage. All privileged operations go through authenticated, authorized backend APIs.
 
-## Initial decisions
+## Accepted architecture
+
+Canonical Backend Option B was approved on 2026-12-01. See [ADR 0001](docs/decisions/0001-canonical-backend-and-migration.md). Firebase remains transitional until staged migration gates pass; no big-bang cutover is authorized.
+
+## Initial product decisions
 
 - Separate GitHub repository and separately deployable web application.
 - Dark administration interface.
-- Initial roles: **Admin** and **Super Admin**. Authorization is enforced by the backend; hiding UI controls is not security.
-- Complete operational scope, delivered incrementally.
-- API-first integration. Do not assume or duplicate the backend's database technology.
-- Offline-first collection remains an Android responsibility. The Admin Panel provides operational visibility and safe, audited controls for synchronization.
+- Initial roles: **Admin** and **Super Admin**, enforced by the backend.
+- Complete operational scope delivered incrementally.
+- API-first integration; do not assume endpoints exist until reconciled with real backend routes.
+- Offline-first capture remains an Android responsibility.
+- **Never delete local audio until server verification and local Sync confirmation.**
+
+## Current implementation status
+
+- [x] Accepted canonical backend ADR and target architecture.
+- [x] Firebase-to-canonical migration, reconciliation, and rollback plan.
+- [x] Media integrity and durable Sync protocol.
+- [x] Initial Next.js App Router + TypeScript dark dashboard shell.
+- [x] Strict TypeScript, lint/build scripts, security headers, and environment example.
+- [ ] Dependency lockfile and CI verification.
+- [ ] Revalidate and promote Website foundation branch.
+- [ ] Canonical OpenAPI contract and authentication/session integration.
+- [ ] Backend Admin/Super Admin role model and MFA.
+- [ ] Real health/overview endpoints and operational modules.
+- [ ] Staging, backup/restore, security, and release gates.
+
+The current UI is a shell only. It deliberately shows no fabricated production counts and does not claim that API authentication, data loading, or administrative actions are implemented.
 
 ## Core modules
 
@@ -32,20 +53,24 @@ The Admin Panel must not create a second dataset or connect directly to producti
 8. Audit log
 9. Platform settings and access control
 
-## Non-negotiable Sync safety rule
-
-**Never delete local audio merely because an upload started or a remote object exists.** Android may consider audio safe to remove only after the server verifies the uploaded bytes (SHA-256 and size), durably records the contribution, returns an acknowledgement, and Android persists the successful state locally. The Admin Panel must never provide a control that bypasses this rule.
-
-## Development status
-
-This repository is at the foundation stage. The first commits define product boundaries, architecture, API expectations, security requirements, and an implementation sequence. Runtime application code will follow those contracts.
-
-See:
-- [Architecture](docs/architecture/overview.md)
-- [API contract](docs/architecture/api-contract.md)
-- [Security model](docs/security/security-model.md)
-- [Implementation roadmap](docs/roadmap/implementation.md)
-
 ## Local development
 
-Runtime setup instructions will be added with the application scaffold. Never commit credentials, service-account keys, production data, or real contributor audio.
+Requirements: Node.js 20.11+ and npm.
+
+1. Copy .env.example to .env.local when the canonical API origin is ready.
+2. Install dependencies with npm install.
+3. Run npm run dev.
+4. Before a pull request, run npm run lint, npm run typecheck, and npm run build.
+
+Never commit .env.local, credentials, service-account keys, production data, or real contributor audio.
+
+## Architecture documents
+
+- [System overview](docs/architecture/overview.md)
+- [Canonical backend target](docs/architecture/canonical-backend-target.md)
+- [API contract](docs/architecture/api-contract.md)
+- [Sync integrity protocol](docs/architecture/sync-integrity-protocol.md)
+- [Integration audit](docs/architecture/integration-audit.md)
+- [Firebase migration plan](docs/migration/firebase-to-canonical.md)
+- [Security model](docs/security/security-model.md)
+- [Implementation roadmap](docs/roadmap/implementation.md)
