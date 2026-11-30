@@ -179,3 +179,16 @@ Initial Admin Panel roles remain **Admin** and **Super Admin**. The backend owns
 ## Limitations of this audit
 
 This was a source-code/repository inspection only. It did not inspect production cloud projects, deployed function versions, live database contents, storage bucket policies, environment secrets, billing, traffic, or deployment configuration. Those require separate authorized environment checks. All findings should be revalidated against the exact release commit before production decisions.
+
+
+## Revalidation notes for the accepted Option B implementation
+
+A follow-up read of the current Website foundation routes and Android main branch confirms these implementation details:
+
+- Website foundation already has admin login, logout, current-admin, moderation-decision, and contributor status APIs under legacy unversioned route paths. These are useful capabilities, but they are not yet a published shared /api/v1 contract.
+- The current AdminAccount schema has no ADMIN/SUPER_ADMIN role field. getCurrentAdmin returns identity fields only, and the inspected moderation and contributor-status routes authenticate an administrator without applying a two-role permission matrix. This is a production blocker for the approved Admin/Super Admin model.
+- The existing admin session cookie is host-only. A separately hosted Admin Panel cannot assume it will receive the Website's cookie. See the Admin Identity, Roles, and Session Boundary design.
+- Android's current sync worker is at app/src/main/java/com/example/data/remote/DatasetSyncWorker.kt. It uploads to Firebase Storage, skips upload if the remote object exists, calls submitDataset with consent=true and consentVersion=1.0, then marks the local outbox item SYNCED. This still lacks server-side SHA-256/size verification and a durable receipt persisted by Android.
+- Android's local database and WorkManager remain the correct offline capture foundation; migration must replace the remote transport incrementally without making capture depend on network availability.
+
+These are source-level observations only. They do not establish deployed behavior, live database state, or production security configuration.
