@@ -36,6 +36,8 @@ Canonical Backend Option B was approved on 2026-12-01. See [ADR 0001](docs/decis
 - [ ] Dependency lockfile and CI verification.
 - [ ] Revalidate and promote Website foundation branch.
 - [ ] Canonical OpenAPI contract, verified route wrappers, and authentication/session integration.
+- [x] Website route-tree inventory and integration-readiness audit (documentation only; no live integration).
+- [x] Website admin-route source security review (not a penetration test).
 - [ ] Backend Admin/Super Admin role model and MFA.
 - [ ] Real health/overview endpoints and operational modules.
 - [ ] Staging, backup/restore, security, and release gates.
@@ -74,6 +76,8 @@ A server-only transport helper is available at `src/lib/server/canonical-api.ts`
 - [System overview](docs/architecture/overview.md)
 - [Canonical backend target](docs/architecture/canonical-backend-target.md)
 - [API contract](docs/architecture/api-contract.md)
+- [Integration readiness audit](docs/architecture/integration-readiness-audit.md)
+- [Website admin route security review](docs/security/website-admin-route-review.md)
 - [Sync integrity protocol](docs/architecture/sync-integrity-protocol.md)
 - [Integration audit](docs/architecture/integration-audit.md)
 - [Firebase migration plan](docs/migration/firebase-to-canonical.md)
