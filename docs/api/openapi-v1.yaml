@@ -7,10 +7,8 @@ info:
     This file is a design contract, not evidence that routes are implemented.
     Keep it synchronized with the running backend and validate it in CI.
 servers:
-  - url: https://api.khowardataset.org/api/v1
-    description: Planned production origin; replace if the deployment domain differs.
   - url: http://localhost:8000/api/v1
-    description: Local development only.
+    description: Local development only; production origin is intentionally not assumed.
 tags:
   - name: Health
   - name: Identity
