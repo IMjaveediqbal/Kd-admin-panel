@@ -10,7 +10,7 @@ const modules = [
 ];
 
 export default function DashboardPage() {
-  const apiConfigured = Boolean(process.env.NEXT_PUBLIC_KDA_API_BASE_URL);
+  const apiConfigured = Boolean(process.env.KDA_API_BASE_URL);
 
   return (
     <main className="shell">
