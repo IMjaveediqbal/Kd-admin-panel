@@ -1,81 +1,54 @@
 # ADR 0001: Canonical backend and gradual platform convergence
 
-- **Status:** Proposed — requires product/technical approval before migration.
-- **Date:** 2026-12-01
+- **Status:** Accepted
+- **Decision date:** 2026-12-01
+- **Target:** PostgreSQL-backed modular monolith, versioned HTTPS API, private object storage.
 
-## Context
+## Decision
 
-KDA Android currently uses Firebase Authentication, Firestore, Firebase Storage, and callable Cloud Functions. The KD Website foundation branch uses Next.js server-side services, PostgreSQL/Prisma, and S3-compatible object storage. They are separate backends today.
+**Canonical Backend Option B is approved.** The KD Website PostgreSQL/Prisma modular-monolith foundation is the preferred starting point, subject to fresh code review, tests, security review, and deliberate promotion from its foundation branch. Approval selects the target architecture; it does not claim that branch is production-ready or deployed.
 
-The platform needs one consistent API and authoritative dataset for Android, Website, and Admin Panel. Android must remain fully usable offline for data capture and must synchronize safely when connectivity returns.
+The three applications remain separately deployable: KDA Android (offline-first capture, Room, WorkManager), KD Website (public and contributor workflows), and KDA Admin Panel (separate dark-first administration). All use one canonical backend/API and authoritative dataset. The Admin Panel never connects directly to PostgreSQL, Firebase, or object storage.
 
-## Decision drivers
+## Options
 
-1. No loss of existing contributions, audio, provenance, or consent evidence.
-2. Offline-first Android behavior remains unchanged for capture.
-3. One authoritative contribution/curation/consent/audit model.
-4. Stable, documented, versioned API for all clients.
-5. Safe media integrity verification and durable Sync receipts.
-6. Low operational complexity for a small team.
-7. Scale to large corpora, multiple languages, background processing, exports, and future AI pipelines.
-8. Avoid premature microservices and uncontrolled dual-write.
+- **A — Firebase canonical:** rejected because relational curation, provenance, consent, and release workflows would need rework or permanent complexity.
+- **B — PostgreSQL modular monolith canonical:** approved. Reuses the Website foundation's relational model; requires staged Android identity, API, and media migration.
+- **C — Permanent peer backends:** rejected as a target because it creates two sources of truth and duplicated governance.
 
-## Options considered
+## Target architecture
 
-### A. Keep Firebase as the canonical backend
+- PostgreSQL owns canonical structured records, identity links, consent evidence, validation, curation, provenance, releases, admin accounts, and audit events.
+- Private object storage holds binary media; PostgreSQL stores metadata, checksums, verification state, and references.
+- A versioned HTTPS API is the only client boundary.
+- Domain services enforce authorization, validation, consent, state transitions, idempotency, audit, and durable acknowledgements.
+- Durable background jobs handle verification, imports, exports, and future processing. Start as a modular monolith plus worker; extract services only when evidence justifies it.
+- Firebase remains transitional until migration gates pass.
 
-Advantages: closest to the current Android implementation, less immediate Android migration, managed realtime and identity services.
+## Identity decision boundary
 
-Trade-offs: the Website's PostgreSQL curated dataset, relational provenance, consent events, and release foundation would need to be reworked or maintained as a separate subsystem. Cross-system transactions and complex relational curation need careful design.
-
-### B. Make the Website PostgreSQL modular monolith the canonical backend
-
-Advantages: the Website foundation already contains relational contribution, admin, consent-event, curated revision, provenance, and release models; one server-side domain layer can serve all three clients; relational constraints and transactions suit governance and curated dataset workflows.
-
-Trade-offs: Android must migrate from Firebase callable functions/Firestore writes to versioned APIs; identity and media need a staged migration; PostgreSQL and object storage require operational ownership, backups, monitoring, and recovery planning.
-
-### C. Keep both backends as permanent peer systems
-
-Advantages: minimizes immediate change to each existing client.
-
-Trade-offs: creates two sources of truth, duplicated governance, identity reconciliation, conflicting statuses, cross-system reporting complexity, and ongoing synchronization burden. Not recommended as the long-term architecture.
-
-## Recommendation
-
-Prefer **Option B** as the target architecture: a PostgreSQL-backed modular monolith with a versioned API, private object storage, and durable background workers as needed. Keep Firebase operational as a transitional Android backend until a staged migration is proven.
-
-This recommendation does not authorize an immediate database migration, production cutover, or retirement of Firebase. The current foundation branch must first be reviewed, tested, promoted deliberately, and aligned with the canonical API contract.
+Use stable canonical account IDs and explicit provider identity links, including Firebase UID. Never auto-merge by email. Preserve provider subject, issuer, verification evidence, linking actor/time, and migration provenance. Whether Firebase Authentication remains the identity provider during transition or is replaced later remains open and must be decided before account cutover. Contributor and admin identities remain distinct. Initial admin roles are Admin and Super Admin, enforced server-side.
 
 ## Offline-first guarantee
 
-Choosing PostgreSQL for the canonical server does not make Android online-only:
+PostgreSQL does not make Android online-only. Room remains the local store; recording and drafts continue offline; WorkManager syncs later. Local audio is retained until server-side byte-size and SHA-256 verification, durable contribution and consent commit, durable receipt return, and successful local receipt/state persistence.
 
-- Room remains the local source for drafts and queued work.
-- Recording and editing continue without Internet.
-- WorkManager synchronizes later over a network.
-- Local media is retained until server-side byte-size and SHA-256 verification, durable metadata/consent commit, durable receipt, and local receipt persistence are all confirmed.
-- Server unavailability never blocks local capture.
+## Storage decision boundary
 
-## Required decisions before implementation
-
-- Approve or reject Option B.
-- Confirm whether Firebase Authentication remains as the identity provider during transition or is replaced later.
-- Confirm canonical identity-link and account migration rules.
-- Confirm object storage provider/region, lifecycle, backup, and recovery requirements.
-- Confirm API versioning and compatibility/deprecation policy.
-- Confirm staging and production ownership and release process.
+Use private object storage behind backend-issued, short-lived, object-scoped authorization. Select provider, region, encryption, lifecycle, versioning, backup, restore, retention, and deletion policy before production. Existing S3-compatible implementation is the starting point, not a final provider commitment.
 
 ## Migration guardrails
 
-- No big-bang migration.
-- No matching identities by email alone.
-- No uncontrolled dual-write.
-- Use explicit identity mapping and idempotent import jobs.
-- Preserve original source records and immutable audit/consent evidence.
-- Reconcile counts, IDs, checksums, and consent eligibility before cutover.
-- Maintain backups and a tested rollback path.
-- Retire old write paths only after parity and operational sign-off.
+1. No big-bang cutover.
+2. No identity matching by email alone.
+3. No uncontrolled dual-write.
+4. Preserve original Firebase IDs and source evidence.
+5. Use explicit identity links and idempotent import jobs.
+6. Reconcile counts, IDs, checksums, consent eligibility, and storage references.
+7. One authoritative writer per migrated cohort.
+8. Maintain tested backups, restore evidence, rollback steps, and a migration ledger.
+9. Retire old write paths only after parity, monitoring, support, and owner sign-off.
 
-## Consequences if approved
+## Approval does not authorize
 
-The Admin Panel, Website, and Android client converge on one canonical API. The Admin Panel remains a separate application and does not connect directly to databases or storage. The backend remains a modular monolith until evidence justifies extracting independent workers/services.
+This decision does not authorize production migration, destructive changes, Firebase shutdown, public launch, or selection of an unreviewed storage provider. Each requires explicit release gates and evidence.
