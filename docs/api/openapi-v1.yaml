@@ -1,0 +1,223 @@
+openapi: 3.1.0
+info:
+  title: KDA Canonical Platform API
+  version: 1.0.0
+  description: |
+    Contract baseline for the Khowar Dataset canonical backend.
+    This file is a design contract, not evidence that routes are implemented.
+    Keep it synchronized with the running backend and validate it in CI.
+servers:
+  - url: https://api.khowardataset.org/api/v1
+    description: Planned production origin; replace if the deployment domain differs.
+  - url: http://localhost:8000/api/v1
+    description: Local development only.
+tags:
+  - name: Health
+  - name: Identity
+  - name: Overview
+paths:
+  /health/live:
+    get:
+      tags: [Health]
+      operationId: getLiveness
+      summary: Confirm that the API process is alive
+      security: []
+      responses:
+        '200':
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /health/ready:
+    get:
+      tags: [Health]
+      operationId: getReadiness
+      summary: Confirm that required dependencies are ready
+      description: Must not expose secrets, connection strings, or internal dependency details.
+      security: []
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Service is not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/me:
+    get:
+      tags: [Identity]
+      operationId: getCurrentAdmin
+      summary: Return the authenticated administrator and effective permissions
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current administrator
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentAdminResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/overview:
+    get:
+      tags: [Overview]
+      operationId: getAdminOverview
+      summary: Return operational overview metrics with explicit freshness
+      description: |
+        Counts must never be fabricated. Each metric must identify its source,
+        aggregation time, and freshness. Partial or unavailable metrics must
+        be represented explicitly rather than silently returned as zero.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Overview snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverviewResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived API access token issued after the approved authorization-code + PKCE identity flow.
+  responses:
+    Unauthorized:
+      description: Missing, expired, or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Authenticated identity lacks the required permission
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, timestamp, requestId]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+        timestamp:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+    CurrentAdminResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, email, role, status, permissions]
+          properties:
+            id:
+              type: string
+              minLength: 1
+            email:
+              type: string
+              format: email
+            displayName:
+              type: [string, 'null']
+            role:
+              type: string
+              enum: [ADMIN, SUPER_ADMIN]
+            status:
+              type: string
+              enum: [ACTIVE, DISABLED]
+            permissions:
+              type: array
+              items:
+                type: string
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+    OverviewResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [metrics]
+          properties:
+            metrics:
+              type: array
+              items:
+                $ref: '#/components/schemas/OverviewMetric'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+    OverviewMetric:
+      type: object
+      additionalProperties: false
+      required: [key, state, source, observedAt]
+      properties:
+        key:
+          type: string
+        value:
+          type: [integer, number, 'null']
+        unit:
+          type: [string, 'null']
+        state:
+          type: string
+          enum: [available, stale, partial, unavailable]
+        source:
+          type: string
+        observedAt:
+          type: [string, 'null']
+          format: date-time
+        detail:
+          type: [string, 'null']
+    ResponseMeta:
+      type: object
+      additionalProperties: false
+      required: [requestId, serverTime]
+      properties:
+        requestId:
+          type: string
+        serverTime:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, requestId]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            requestId:
+              type: string
