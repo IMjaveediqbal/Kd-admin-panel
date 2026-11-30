@@ -31,10 +31,11 @@ Canonical Backend Option B was approved on 2026-12-01. See [ADR 0001](docs/decis
 - [x] Firebase-to-canonical migration, reconciliation, and rollback plan.
 - [x] Media integrity and durable Sync protocol.
 - [x] Initial Next.js App Router + TypeScript dark dashboard shell.
+- [x] Server-only canonical API transport primitive with HTTPS/origin/path checks, no-store requests, timeouts, and correlation IDs.
 - [x] Strict TypeScript, lint/build scripts, security headers, and environment example.
 - [ ] Dependency lockfile and CI verification.
 - [ ] Revalidate and promote Website foundation branch.
-- [ ] Canonical OpenAPI contract and authentication/session integration.
+- [ ] Canonical OpenAPI contract, verified route wrappers, and authentication/session integration.
 - [ ] Backend Admin/Super Admin role model and MFA.
 - [ ] Real health/overview endpoints and operational modules.
 - [ ] Staging, backup/restore, security, and release gates.
@@ -63,6 +64,10 @@ Requirements: Node.js 20.11+ and npm.
 4. Before a pull request, run npm run lint, npm run typecheck, and npm run build.
 
 Never commit .env.local, credentials, service-account keys, production data, or real contributor audio.
+
+## Server-side API transport
+
+A server-only transport helper is available at `src/lib/server/canonical-api.ts`. It is not an authentication system and must only receive credentials from a trusted server-side session adapter. Do not import it into Client Components or pass browser-supplied access tokens. See [API client boundary](docs/architecture/canonical-api-client.md).
 
 ## Architecture documents
 
