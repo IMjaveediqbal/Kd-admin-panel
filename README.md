@@ -19,7 +19,9 @@ Canonical Backend Option B was approved on 2026-12-01. See [ADR 0001](docs/decis
 
 - Separate GitHub repository and separately deployable web application.
 - Dark administration interface.
-- Initial roles: **Admin** and **Super Admin**, enforced by the backend.
+- One shared person identity and credential across Android, KD Website, and Admin Panel; the Admin Panel remains a separate website.
+- Public registration always creates a CONTRIBUTOR account. Authorized admins promote that same account; there are no separate staff signups or credentials.
+- Contributor level is progress only; authorization roles are granted explicitly and enforced by the backend. See [ADR 0002](docs/decisions/0002-unified-identity-progressive-authorization.md) and [identity/RBAC model](docs/security/identity-and-progressive-rbac.md).
 - Complete operational scope delivered incrementally.
 - API-first integration; do not assume endpoints exist until reconciled with real backend routes.
 - Offline-first capture remains an Android responsibility.
@@ -85,4 +87,6 @@ A server-only transport helper is available at `src/lib/server/canonical-api.ts`
 - [Integration audit](docs/architecture/integration-audit.md)
 - [Firebase migration plan](docs/migration/firebase-to-canonical.md)
 - [Security model](docs/security/security-model.md)
+- [Unified identity and progressive RBAC](docs/security/identity-and-progressive-rbac.md)
+- [ADR 0002: Unified identity](docs/decisions/0002-unified-identity-progressive-authorization.md)
 - [Implementation roadmap](docs/roadmap/implementation.md)
