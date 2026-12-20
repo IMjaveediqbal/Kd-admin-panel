@@ -1,53 +1,98 @@
-# Admin Identity, Roles, and Session Boundary
+# Shared Identity, Roles, and Session Boundary
 
-**Status:** Required design before connecting the separate Admin Panel to the Website foundation backend.
+**Status:** Accepted target architecture. Production implementation remains gated on the canonical identity/session service and migration tests.
 
-## 1. Separate identity domains
+## 1. One KDA identity
 
-- Contributor accounts are represented by the contributor identity model.
-- Administrator accounts use the separate AdminAccount/AdminSession model.
-- Do not reuse contributor role claims to authorize administrative actions.
-- Initial administrative roles are ADMIN and SUPER_ADMIN. The backend owns the permission matrix; frontend route guards are presentation only.
-- Existing admin accounts should receive the least-privileged ADMIN role by default. A Super Admin must be provisioned through a controlled, audited operator procedure, not public registration or self-promotion.
+KDA has one logical account per person across:
 
-## 2. Current foundation gap
+- KDA Android Contributor Platform
+- KD Website
+- KDA Admin Panel
 
-The inspected Website foundation schema has AdminAccount and AdminSession but no AdminRole enum or role field on AdminAccount. getCurrentAdmin returns identity fields but not a role. Existing admin moderation and account-status handlers authenticate an admin but do not distinguish Admin from Super Admin. This does not yet meet the approved two-role policy.
+A contributor promoted to Validator, Expert, Researcher, Moderator, Data Steward, Auditor, or Admin keeps the same canonical account ID, username/email, password, contribution history, and consent history. Promotion changes authorization metadata; it does not create another account or a second staff password.
 
-Required remediation:
-1. Add an AdminRole enum with ADMIN and SUPER_ADMIN.
-2. Add AdminAccount.role with default ADMIN and a reviewed database migration.
-3. Include role in the trusted server-side admin session context and current-admin response.
-4. Add reusable server authorization helpers (requireAdmin, requireSuperAdmin, permission checks).
-5. Keep routine moderation/support actions available to ADMIN where approved; restrict admin provisioning, role changes, security settings, and other platform-wide controls to SUPER_ADMIN.
-6. Add negative tests proving an ADMIN cannot invoke SUPER_ADMIN operations.
-7. Ensure all role changes require reason, re-authentication/MFA, and immutable audit records.
+The Admin Panel is a separate web application and deployment, not a separate identity domain. Its sign-in must authenticate the same existing account through the shared identity service. It must not maintain a parallel AdminAccount/AdminUser credential store.
 
-## 3. Separate application session transport
+## 2. Contributor levels and security roles are separate
 
-The current Website admin cookie is host-only. A separately deployed Admin Panel on another hostname will not automatically receive that cookie. Do not work around this by copying session tokens into localStorage or browser JavaScript.
+- Contributor level is an achievement/progression value (Level 0, Level 1, Level 2, etc.).
+- Security role is an explicit, audited authorization assignment.
+- Contribution quality and activity may inform an administrator's promotion decision, but reaching a level never automatically grants a privileged role.
+- A person can keep a high contributor level while holding the base CONTRIBUTOR role.
+- Only the backend may update security roles. Contributor level changes must follow separate, documented progression rules.
 
-Preferred deployment pattern: route the Admin Panel frontend and canonical API through one Admin Panel origin at the ingress layer. For example, the Admin Panel origin serves the UI and forwards /api/v1 requests to the canonical backend. The backend issues the HttpOnly Secure session cookie for that origin. The public KD Website remains independently hosted. This preserves a same-origin browser session while keeping the Admin Panel and Website separately deployable.
+## 3. Role model
 
-If the deployment instead uses separate UI and API subdomains, explicitly design cookie Domain/SameSite settings, strict CORS allowlists, CSRF/origin validation, and credentialed requests. Do not assume the existing host-only cookie will work across subdomains.
+- VISITOR — unauthenticated/public read-only state.
+- CONTRIBUTOR — default role for public self-registration.
+- VALIDATOR — peer validation and quality review.
+- EXPERT — linguistic and cultural expert verification.
+- RESEARCHER — approved research-ready data/API access.
+- MODERATOR — community safety and reports.
+- DATA_STEWARD — metadata and data governance.
+- AUDITOR — read-only audit oversight.
+- ADMIN — operational administration through this separate Admin Panel.
+- SUPER_ADMIN — platform-wide security and administrator governance.
 
-## 4. Session requirements
+The backend may represent permissions as a policy set derived from the assigned role. The frontend must not infer authorization from contributor level or browser state.
 
-- Random opaque session token; store only a cryptographic hash server-side.
-- HttpOnly, Secure in production, narrow Path, explicit SameSite policy, bounded expiry.
-- Session revocation and administrator disablement checked server-side on every request.
-- Session rotation after login and privilege elevation.
-- MFA before production access; re-authentication for sensitive actions.
-- CSRF/origin protections for cookie-authenticated mutations.
-- Login throttling and generic authentication errors.
-- Audit login, logout, failure, role change, disablement, and sensitive reads/actions.
-- Never store session tokens in localStorage, sessionStorage, URLs, or logs.
+## 4. Authentication and session flow
 
-## 5. Admin Panel integration sequence
+1. The user selects the Admin Panel entry point and is redirected to the shared KDA identity service (or an approved authorization-code flow).
+2. The user authenticates with the same username/email and password already used for their KDA account.
+3. The identity service validates the account and its current status.
+4. The Admin Panel server completes a protected server-to-server code/session exchange.
+5. The browser receives only an opaque, host-only, HttpOnly session cookie.
+6. The Admin Panel BFF calls the canonical API server-to-server. Access tokens and session secrets never enter browser JavaScript.
+7. The canonical backend checks the current role and permission on every protected operation.
 
-1. Finalize deployment origin and reverse-proxy routing.
-2. Complete AdminRole and authorization remediation in the canonical backend branch.
-3. Add versioned session endpoints and contract tests; retain legacy routes as adapters during transition.
-4. Implement server-side Admin Panel session checks and protected route groups.
-5. Test cookie scope, CSRF, origin rejection, expiry, revocation, account disablement, and privilege escalation in staging.
-6. Only then expose privileged UI actions.
+A separate Admin Panel URL or login page is acceptable; separate credentials, a separate user identity, or an administrator-only password table are not.
+
+## 5. Legacy identity migration
+
+- Existing Firebase identities, KD Website user records, and legacy AdminUser records must be inventoried and reconciled.
+- Never merge accounts by matching email alone.
+- Preserve source IDs, provider issuer/subject, verification evidence, linking actor/time, and migration provenance.
+- Link identities only after proof of control of both accounts or a controlled, audited operator process.
+- Do not create new AdminUser credentials for contributors being promoted.
+- Keep Firebase operational during staged migration until parity, reconciliation, authorization, and rollback gates pass.
+
+## 6. Session security
+
+- Use authorization-code exchange with state, nonce, issuer, audience, redirect URI, and one-time code validation.
+- Use a server-side BFF session reference; never expose bearer tokens to browser code.
+- Random opaque session identifier; persist only a cryptographic hash server-side.
+- HttpOnly, Secure in production, SameSite=Lax (or stricter where compatible), Path=/, host-only cookie.
+- Session rotation after authentication and privilege changes.
+- Server-side expiry, revocation, and account-status checks.
+- CSRF protection and exact origin validation for cookie-authenticated mutations.
+- MFA is mandatory before production Admin Panel access; step-up MFA for high-risk actions.
+- Rate-limit login and recovery; use generic authentication errors.
+- Never store session tokens in localStorage, sessionStorage, URLs, analytics, or logs.
+
+## 7. Authorization boundaries
+
+- Only ADMIN and SUPER_ADMIN receive ACCESS_ADMIN_PANEL.
+- Contributor roles never grant Admin Panel access.
+- ADMIN may manage operational roles only within the final backend permission matrix.
+- SUPER_ADMIN controls administrator appointment and security-sensitive platform settings.
+- SUPER_ADMIN is bootstrap-controlled and cannot be assigned through public signup or ordinary role-management UI.
+- Every protected API call independently checks actor, resource, action, account status, and current policy.
+- Route guards and hidden controls are presentation only.
+
+## 8. Required tests
+
+- Contributor, Validator, Expert, Researcher, Moderator, Data Steward, and Auditor cannot enter Admin Panel.
+- Admin and Super Admin can authenticate using their existing KDA account credentials.
+- A contributor promoted to Admin retains the same canonical account ID and credentials.
+- A role change takes effect promptly and invalidates stale authorization state.
+- No automatic email-only account merge occurs.
+- Expired, revoked, disabled, malformed, and MFA-incomplete sessions are denied.
+- CSRF, replay, state/nonce mismatch, redirect manipulation, and session fixation are rejected.
+- Admin cannot perform Super Admin-only actions.
+- All role changes and sensitive actions create immutable audit events.
+
+## 9. Production gate
+
+Do not enable production Admin Panel access until shared identity/session integration, MFA, CSRF protections, server-side permission checks, audit events, session revocation, migration reconciliation, and automated security tests have passed review.
