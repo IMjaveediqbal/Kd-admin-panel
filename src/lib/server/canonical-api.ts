@@ -11,6 +11,7 @@ export type CanonicalApiErrorBody = {
   detail?: {
     code?: string;
     message?: string;
+    requestId?: string;
   };
 };
 
