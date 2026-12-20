@@ -4,20 +4,31 @@
 
 The browser is untrusted. All authorization and validation happen on the server. The Admin Panel must never contain database credentials, cloud service-account keys, private API secrets, or privileged storage credentials.
 
-## Authentication
+## Shared authentication
 
-- Use the shared backend's established administrator identity/session mechanism where possible.
-- Require secure, HttpOnly, SameSite cookies for browser sessions; use Secure cookies in production.
-- CSRF protection for cookie-authenticated state-changing requests.
-- Rate-limit login and recovery flows; use generic authentication failure messages.
-- Enforce session expiry, revocation, and logout server-side.
-- Require MFA for privileged administrators before production launch.
-
-Do not create a parallel admin identity store if the KD Website/shared backend already owns administrator sessions. Reconcile its existing implementation before building another login system.
+- One logical KDA account and one credential authority across Android, KD Website, and KDA Admin Panel.
+- Promotion preserves the same account ID and username/email/password.
+- Admin Panel uses the shared identity/session service through a server-side BFF; it does not maintain a parallel administrator password table.
+- Firebase identity links remain transitional until staged migration gates pass. Never auto-merge identities by email alone.
+- Use HttpOnly, Secure in production, SameSite cookies; server-side expiry and revocation; CSRF/origin protection; login throttling; and generic authentication errors.
+- Require MFA for privileged administrators before production access.
 
 ## Authorization
 
-Initial roles: Admin and Super Admin. Deny by default. The API checks the actor, resource, action, and current policy on every request. UI route guards and hidden buttons are not security controls. Super Admin-only actions include administrator provisioning, role changes, and security-sensitive platform settings, subject to the final permission matrix.
+Deny by default. The API checks the actor, resource, action, account status, and current policy on every request. UI route guards and hidden buttons are presentation only.
+
+Security roles:
+- CONTRIBUTOR — default public registration role.
+- VALIDATOR — peer validation.
+- EXPERT — linguistic/cultural verification.
+- RESEARCHER — approved research access.
+- MODERATOR — community moderation.
+- DATA_STEWARD — metadata/data governance.
+- AUDITOR — read-only audit oversight.
+- ADMIN — operational Admin Panel access and permitted operations.
+- SUPER_ADMIN — administrator lifecycle and platform-wide security controls.
+
+Contributor level is a separate progression metric and never grants a security role automatically. Public registration cannot select a role. Role assignment is an audited backend operation. SUPER_ADMIN is bootstrap-controlled.
 
 ## Audit
 
@@ -34,8 +45,8 @@ Record actor ID, action, target resource, timestamp, outcome, reason where appli
 
 ## High-risk operations
 
-Role changes, account suspension, bulk exports, consent-related actions, dataset deletion, and storage repair require explicit confirmation, server-side policy checks, audit records, and (where appropriate) re-authentication.
+Role changes, account suspension, bulk exports, consent-related actions, dataset deletion, and storage repair require explicit confirmation, server-side policy checks, audit records, and (where appropriate) re-authentication/MFA.
 
 ## Production release gates
 
-MFA, CSRF protections, rate limits, dependency/security scanning, secret scanning, authorization tests, audit tests, backup/restore verification, and incident/rollback procedures must be in place before production use.
+Shared identity integration, MFA, CSRF protections, rate limits, dependency/security scanning, secret scanning, authorization tests, audit tests, backup/restore verification, and incident/rollback procedures must be in place before production use.

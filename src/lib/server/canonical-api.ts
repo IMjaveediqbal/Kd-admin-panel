@@ -8,6 +8,11 @@ export type CanonicalApiErrorBody = {
     message?: string;
     requestId?: string;
   };
+  detail?: {
+    code?: string;
+    message?: string;
+    requestId?: string;
+  };
 };
 
 export class CanonicalApiError extends Error {
@@ -53,7 +58,16 @@ function getApiBaseUrl(): URL {
 }
 
 function validateApiPath(path: string): void {
-  if (!path.startsWith("/api/v1/") || path.startsWith("//") || path.includes("..")) {
+  const pathname = path.split("?", 1)[0] ?? path;
+  const hasTraversal = pathname.split("/").some((segment) => {
+    try {
+      const decoded = decodeURIComponent(segment);
+      return decoded === "." || decoded === "..";
+    } catch {
+      return true;
+    }
+  });
+  if (!pathname.startsWith("/api/v1/") || pathname.startsWith("//") || hasTraversal) {
     throw new Error("Canonical API requests must use an approved /api/v1/ path.");
   }
 }
@@ -105,7 +119,7 @@ export async function canonicalApiRequest<T>(
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const errorBody = payload as CanonicalApiErrorBody | null;
-    const error = errorBody?.error;
+    const error = errorBody?.error ?? errorBody?.detail;
     throw new CanonicalApiError(
       response.status,
       typeof error?.code === "string" ? error.code : "CANONICAL_API_ERROR",

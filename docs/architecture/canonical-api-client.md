@@ -14,7 +14,7 @@ The Admin Panel now has a server-only transport primitive at \`src/lib/server/ca
 
 ## Important boundary
 
-This is a transport primitive, not an authentication implementation and not evidence that a production API is deployed. Do not pass browser-supplied tokens into it. The future BFF/session adapter must obtain any access token from a trusted server-side session store. Every API operation must still enforce authorization on the canonical backend.
+This is a transport primitive, not evidence that a production API is deployed. The initial BFF now obtains the upstream opaque bearer token from an AES-256-GCM sealed HttpOnly cookie, decrypts it only in the Next.js server runtime, and passes it to this helper. Never pass browser-supplied tokens into it. Every API operation must still enforce authorization on the canonical backend.
 
 ## Integration sequence
 

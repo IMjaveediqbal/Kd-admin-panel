@@ -97,8 +97,8 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
-      description: Short-lived API access token issued after the approved authorization-code + PKCE identity flow.
+      bearerFormat: Opaque session token
+      description: Opaque server-side session token issued by the shared KDA login API. Never expose it to browser JavaScript.
   responses:
     Unauthorized:
       description: Missing, expired, or invalid authentication
