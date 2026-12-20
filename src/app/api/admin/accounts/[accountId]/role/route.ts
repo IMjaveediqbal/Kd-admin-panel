@@ -41,7 +41,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: { code: "invalid_account_id" } }, { status: 400 });
     }
 
-    const body: unknown = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: { code: "invalid_role_change" } }, { status: 400 });
+    }
     if (!body || typeof body !== "object" || !("role" in body) || !("reason" in body)) {
       return NextResponse.json({ error: { code: "invalid_role_change" } }, { status: 400 });
     }
