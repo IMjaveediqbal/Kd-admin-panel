@@ -92,3 +92,8 @@ A server-only transport helper is available at src/lib/server/canonical-api.ts. 
 - Firebase migration plan: docs/migration/firebase-to-canonical.md
 - Security model: docs/security/security-model.md
 - Implementation roadmap: docs/roadmap/implementation.md
+
+
+## Account and role management
+
+The Admin Panel includes a server-rendered account directory and role-promotion workspace. It uses same-origin BFF routes and the canonical backend's MFA-gated `MANAGE_USERS` endpoints; the browser never receives the canonical bearer token. See [account role management](docs/identity/account-role-management.md).
