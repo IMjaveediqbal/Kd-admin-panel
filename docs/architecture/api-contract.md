@@ -27,7 +27,7 @@
 | Storage | usage, integrity status | controlled repair if supported |
 | Analytics | aggregate metrics | export job creation |
 | Audit | filtered, paginated events | — |
-| Administration | account search, role/permission matrix, contributor level and quality history | audited role changes, invitation/resend, disablement by authorized actor |
+| Administration | account search, role/permission matrix, contributor level and quality history | audited role changes, account status changes and disablement by authorized actor |
 | Settings | safe configuration view | tightly scoped audited updates |
 
 These are capability requirements. Before implementation, map each to an existing Website route or implement it in the canonical backend. Never invent a frontend endpoint or present a placeholder as live data.
