@@ -38,7 +38,7 @@ h1{font:700 27px system-ui, sans-serif;margin:7px 0 0}
 .connection-copy p{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.5}
 .tag.pending{color:#e8c27b;border-color:#715c35}
 .tag.configured{color:var(--teal);border-color:#28665e}
-.section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:17px}
+.section-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:17px}
 .section-heading h2{font:700 20px system-ui, sans-serif;margin:7px 0 0}
 .muted{font-size:11px;color:var(--muted)}
 .module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
