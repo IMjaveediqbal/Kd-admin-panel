@@ -53,6 +53,16 @@ export async function POST(request: NextRequest) {
       method: "POST",
       body: { identifier: body.identifier.trim(), password: body.password },
     });
+    if (!["ADMIN", "SUPER_ADMIN"].includes(result.account.role)) {
+      await canonicalApiRequest<unknown>("/api/v1/auth/logout", {
+        method: "POST",
+        accessToken: result.access_token,
+      }).catch(() => undefined);
+      return NextResponse.json(
+        { error: { code: "admin_access_required", message: "This account does not have Admin Panel access." } },
+        { status: 403 },
+      );
+    }
     await setAdminBffSession(result.access_token, result.expires_at);
 
     return NextResponse.json(
