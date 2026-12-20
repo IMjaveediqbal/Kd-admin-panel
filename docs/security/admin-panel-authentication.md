@@ -1,6 +1,6 @@
 # Admin Panel Authentication and Shared Identity
 
-**Status:** Accepted target design; implementation is gated on the canonical shared identity/session service.
+**Status:** Accepted design; an initial shared-account BFF login, encrypted HttpOnly cookie, server-side current-account check, logout, and MFA enrollment/step-up flow are implemented. Production rollout remains gated on identity reconciliation and security review.
 
 ## Security objectives
 
@@ -17,19 +17,20 @@ Use a Backend-for-Frontend (BFF) boundary in the Next.js server runtime:
 1. The browser navigates to the Admin Panel origin and starts an authorization-code flow with the shared KDA identity service.
 2. The user signs in with the same username/email and password used for the KDA account. No Admin-only password is created.
 3. The identity service validates account status and current authorization and enforces MFA before production Admin Panel access.
-4. The Admin Panel server completes the code exchange over a server-to-server channel. Validate state, nonce, issuer, audience, redirect URI, and short-lived one-time authorization code.
-5. The Admin Panel server stores the resulting server-side session reference securely. The browser receives only a random opaque session cookie scoped to the Admin Panel host.
-6. Next.js server routes/components resolve the session server-side and call the canonical API server-to-server. No backend bearer token or client secret is exposed to browser JavaScript.
-7. Logout revokes the shared/canonical session and clears the Admin Panel cookie. Account disablement, role change, and global revocation must take effect promptly.
+4. The initial integration currently authenticates through the canonical common-login endpoint over HTTPS. A future one-time authorization-code exchange is still preferred when the Website identity provider and all clients are ready.
+5. The Admin Panel seals the opaque canonical bearer token inside an AES-256-GCM encrypted cookie. The cookie is host-only, HttpOnly, Secure in production, SameSite=Strict, and expires with the upstream session. The encryption key is server-only and configured as ADMIN_SESSION_ENCRYPTION_KEY.
+6. Next.js server routes/components decrypt the cookie only on the server and call the canonical API server-to-server. No backend bearer token or client secret is exposed to browser JavaScript.
+7. Mutating BFF routes enforce exact Origin equality. Logout revokes the canonical session and clears the cookie. Account disablement and role change revoke upstream sessions, so the next protected request is denied.
 
 The identity provider may reuse the existing KD Website account/session foundation after it is extended and reviewed, or be implemented in the canonical backend. That implementation choice must result in one logical account and one credential authority. Do not create a parallel Admin Panel password table or silently duplicate Website/Firebase identities.
 
 ## Cookie requirements
 
 - Host-only cookie; do not set a broad parent-domain cookie by default.
-- HttpOnly, Secure in production, SameSite=Lax (or stricter where compatible), Path=/.
+- HttpOnly, Secure in production, SameSite=Strict, Path=/; use a host-only cookie with no Domain attribute.
+- The current BFF cookie is AES-256-GCM sealed and contains the upstream opaque token. Treat ADMIN_SESSION_ENCRYPTION_KEY as a high-value secret and rotate only with a planned invalidation/re-encryption strategy.
 - Short, documented idle and absolute expiry; rotate session identifiers after authentication and privilege changes.
-- CSRF protection for state-changing requests, including origin checks and anti-CSRF tokens where required.
+- Exact Origin validation on every state-changing BFF request. Add a synchronizer token if future cross-origin or relaxed SameSite behavior is introduced.
 - Never place session IDs in query strings or localStorage/sessionStorage.
 - Clear cookie with matching path and attributes on logout.
 
@@ -67,3 +68,14 @@ CORS is not authentication. If browser-to-API calls are ever used directly, allo
 ## Release gate
 
 No production Admin Panel access until the shared identity integration, MFA, CSRF protections, server-side permission checks, audit events, session revocation, migration reconciliation, and automated security tests are implemented and reviewed.
+
+
+## Current BFF routes
+
+- `POST /api/auth/login` — sends username/email and password to the canonical shared login API, rejects non-admin roles, and sets the sealed HttpOnly cookie. It never returns the upstream bearer token.
+- `GET /api/auth/me` — resolves the cookie server-side and returns the current canonical identity and effective permissions.
+- `POST /api/auth/logout` — revokes the upstream session and clears the cookie.
+- `POST /api/auth/mfa/enroll`, `/verify-enrollment`, and `/step-up` — proxy TOTP setup and step-up through the BFF.
+- The dashboard server component checks ADMIN/SUPER_ADMIN role and `ACCESS_ADMIN_PANEL` on every render. Missing MFA redirects to the MFA workflow.
+
+The current sealed-cookie approach is an initial BFF. A stateful server-side session reference and one-time authorization-code exchange remain possible future hardening steps; no bearer token is exposed to browser JavaScript.
