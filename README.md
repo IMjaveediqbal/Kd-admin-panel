@@ -39,8 +39,10 @@ Canonical Backend Option B was approved on 2026-12-01. The shared-identity and p
 - [ ] Reconcile contract operations against implemented backend routes; add generated typed wrappers and authentication/session integration.
 - [x] Website route-tree inventory and integration-readiness audit (documentation only; no live integration).
 - [x] Website admin-route source security review (not a penetration test).
-- [ ] Shared KDA identity/session service and account-link migration.
-- [ ] Complete role model, contributor levels, permission matrix, and MFA.
+- [x] Initial shared-account login BFF, encrypted HttpOnly session cookie, current-account lookup, and logout.
+- [x] Initial Admin/Super Admin gate and MFA enrollment/step-up flow backed by canonical TOTP.
+- [ ] Complete account-link migration and reconciliation for existing Website/Firebase identities.
+- [ ] MFA reset/device management, cookie/session key rotation procedure, and security review.
 - [ ] Real health/overview endpoints and operational modules.
 - [ ] Staging, backup/restore, security, and release gates.
 
@@ -62,16 +64,18 @@ The current UI is a shell only. It deliberately shows no fabricated production c
 
 Requirements: Node.js 20.11+ and npm.
 
-1. Copy .env.example to .env.local when the canonical API origin is ready.
-2. Install dependencies with npm install.
-3. Run npm run dev.
-4. Before a pull request, run npm run lint, npm run typecheck, and npm run build.
+1. Copy .env.example to .env.local.
+2. Set KDA_API_BASE_URL to the canonical API origin.
+3. Generate a unique ADMIN_SESSION_ENCRYPTION_KEY using the command in .env.example.
+4. Install dependencies with npm install.
+5. Run npm run dev.
+6. Before a pull request, run npm run lint, npm run typecheck, and npm run build.
 
 Never commit .env.local, credentials, service-account keys, production data, or real contributor audio.
 
 ## Server-side API transport
 
-A server-only transport helper is available at src/lib/server/canonical-api.ts. It is not an authentication system and must only receive credentials from a trusted server-side session adapter. Do not import it into Client Components or pass browser-supplied access tokens. See docs/architecture/canonical-api-client.md.
+A server-only transport helper is available at src/lib/server/canonical-api.ts. The initial BFF now performs common-account login, stores the opaque upstream token inside an AES-256-GCM sealed host-only HttpOnly cookie, and calls the canonical API only from Next.js server routes/components. The cookie is Secure in production, SameSite=Strict, and expires with the 12-hour backend session. Mutating BFF routes require an exact same-origin Origin header. Browser JavaScript never receives the upstream bearer token. See docs/security/admin-panel-authentication.md.
 
 ## Architecture documents
 
