@@ -141,6 +141,8 @@ export default function AccountsManager({ actorId, actorRole }: Props) {
             const selectedRole = targetRoles[account.id] ?? account.role;
             const isSelf = account.id === actorId;
             const isActive = account.status === "ACTIVE";
+            const isProtectedTarget = account.role === "SUPER_ADMIN" ||
+              (actorRole === "ADMIN" && account.role === "ADMIN");
             return (
               <article className="account-row" key={account.id}>
                 <div className="account-identity">
@@ -157,6 +159,8 @@ export default function AccountsManager({ actorId, actorRole }: Props) {
                     <span className="muted">Your own role cannot be changed here.</span>
                   ) : !isActive ? (
                     <span className="muted">Inactive accounts cannot be promoted.</span>
+                  ) : isProtectedTarget ? (
+                    <span className="muted">This account is outside your role-assignment boundary.</span>
                   ) : (
                     <div className="role-editor">
                       <label htmlFor={`role-${account.id}`}>New security role</label>
