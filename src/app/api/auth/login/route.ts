@@ -22,6 +22,14 @@ type LoginResult = {
 export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
+  } catch {
+    return NextResponse.json(
+      { error: { code: "origin_rejected", message: "Cross-origin request rejected." } },
+      { status: 403 },
+    );
+  }
+
+  try {
     const body: unknown = await request.json();
     if (
       !body ||
