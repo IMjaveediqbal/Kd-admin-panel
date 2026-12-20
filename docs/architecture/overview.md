@@ -35,12 +35,23 @@ The Admin Panel communicates only through versioned HTTPS APIs. It must not:
 
 The backend owns validation, authorization, state transitions, idempotency, integrity verification, audit logging, and durable acknowledgements.
 
-## 4. Initial roles
+## 4. Shared identity and roles
 
-- **Admin**: routine operational administration, dataset review, contributor support, monitoring, and permitted exports.
-- **Super Admin**: Admin capabilities plus administrator lifecycle, security-sensitive settings, and platform-wide controls.
+One logical KDA account and one credential authority are shared by Android, KD Website, and this separate Admin Panel. A contributor promoted to a privileged role keeps the same account ID, username/email, password, contributions, and consent history. The Admin Panel may use a separate route and UI, but it must not create separate staff credentials or a parallel identity store.
 
-Exact permission matrix must be agreed and enforced by the API before production access is enabled. No public self-registration for privileged roles.
+Public registration always creates CONTRIBUTOR. Security roles are assigned explicitly by the backend:
+
+- CONTRIBUTOR — base public account.
+- VALIDATOR — peer validation.
+- EXPERT — linguistic/cultural verification.
+- RESEARCHER — approved research/API access.
+- MODERATOR — community safety.
+- DATA_STEWARD — metadata and data governance.
+- AUDITOR — read-only audit oversight.
+- ADMIN — operational Admin Panel access.
+- SUPER_ADMIN — administrator lifecycle and platform-wide security controls.
+
+Contributor Level (Level 0, Level 1, Level 2, etc.) is a separate progress metric. It never automatically grants security permissions. SUPER_ADMIN is bootstrap-controlled; ordinary role-management operations cannot grant it. The backend permission matrix is authoritative.
 
 ## 5. Core modules
 
