@@ -9,8 +9,9 @@ Start with a modular monolith. Keep one deployable backend and one canonical Pos
 
 Required modules:
 
-- Identity and administrator authorization
-- Contributor identity and identity mapping
+- One shared KDA identity and credential authority
+- Identity-provider linking and staged migration
+- Contributor progression level and role-based authorization
 - Contributions and submission lifecycle
 - Consent ledger and withdrawal
 - Audio ingestion, object storage, and integrity verification
@@ -42,7 +43,7 @@ These are required capability groups, not claims that routes already exist.
 
 | Capability | Minimum contract |
 |---|---|
-| Identity | current admin, permissions, sign-in/out, session revocation |
+| Identity | current KDA account, role, contributor level, permissions | shared sign-in/out, authorization-code exchange, identity linking, session revocation |
 | Platform | health/readiness, aggregate overview, freshness metadata |
 | Contributors | paginated search/detail, account status, consent evidence |
 | Contributions | list/detail, history, state and provenance |
@@ -52,7 +53,7 @@ These are required capability groups, not claims that routes already exist.
 | Curated dataset | records, immutable revisions, evidence and approvals |
 | Releases | manifest, checksum, status, export job |
 | Audit | filtered, cursor-paginated append-only events |
-| Administration | admin accounts, role/permission policy, controlled provisioning |
+| Administration | contributor/account search, role/permission policy, contributor quality history | audited promotion/demotion, invitations, disablement, Super Admin controls |
 | Settings | allowlisted configuration with audited high-risk updates |
 
 Before writing frontend calls, map each capability to an actual server route and OpenAPI operation. Mark absent capabilities as unavailable; do not fabricate data or route names.
@@ -88,7 +89,10 @@ The Android client persists the receipt and `SYNCED` state in Room. Local audio 
 ## 6. Migration compatibility
 
 - Keep Firebase operational during the migration period.
+- Maintain one logical account and credential authority across all clients; Admin Panel must not create a separate staff account.
 - Use explicit source-system identity mappings; never match accounts by email alone.
+- Keep contributorLevel separate from role; reaching a level never grants a security permission automatically.
+- Public registration always creates CONTRIBUTOR; role promotion is an explicit audited backend action.
 - Use immutable source IDs and idempotent import keys.
 - Import consent as append-only events with provenance and original timestamps where available.
 - Verify counts, IDs, relationships, file sizes, checksums, consent history, and representative playback.
