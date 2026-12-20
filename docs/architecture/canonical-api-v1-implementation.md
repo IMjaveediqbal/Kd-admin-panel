@@ -53,7 +53,7 @@ These are required capability groups, not claims that routes already exist.
 | Curated dataset | records, immutable revisions, evidence and approvals |
 | Releases | manifest, checksum, status, export job |
 | Audit | filtered, cursor-paginated append-only events |
-| Administration | contributor/account search, role/permission policy, contributor quality history | audited promotion/demotion, invitations, disablement, Super Admin controls |
+| Administration | contributor/account search, role/permission policy, contributor quality history | audited promotion/demotion, account status changes and disablement, Super Admin controls |
 | Settings | allowlisted configuration with audited high-risk updates |
 
 Before writing frontend calls, map each capability to an actual server route and OpenAPI operation. Mark absent capabilities as unavailable; do not fabricate data or route names.
