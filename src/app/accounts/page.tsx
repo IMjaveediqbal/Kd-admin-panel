@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import LogoutButton from "@/app/logout-button";
@@ -17,8 +18,8 @@ export default async function AccountsPage() {
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark">K</span><div><strong>KDA</strong><small>ADMIN CONSOLE</small></div></div>
         <div className="nav-label">WORKSPACE</div>
-        <a className="nav-item" href="/">Overview</a>
-        <a className="nav-item active" href="/accounts">Accounts</a>
+        <Link className="nav-item" href="/">Overview</Link>
+        <Link className="nav-item active" href="/accounts">Accounts</Link>
         <div className="sidebar-foot"><span className="status-dot" /> MFA-verified account management</div>
       </aside>
       <section className="main">
@@ -38,7 +39,7 @@ export default async function AccountsPage() {
           actorId={identity.account.id}
           actorRole={identity.account.role}
         />
-        <footer>KDA Admin Panel <span>Every role change is audited and revokes the target's active sessions.</span></footer>
+        <footer>KDA Admin Panel <span>Every role change is audited and revokes the target&apos;s active sessions.</span></footer>
       </section>
     </main>
   );
