@@ -78,4 +78,4 @@ No production Admin Panel access until the shared identity integration, MFA, CSR
 - `POST /api/auth/mfa/enroll`, `/verify-enrollment`, and `/step-up` — proxy TOTP setup and step-up through the BFF.
 - The dashboard server component checks ADMIN/SUPER_ADMIN role and `ACCESS_ADMIN_PANEL` on every render. Missing MFA redirects to the MFA workflow.
 
-The current sealed-cookie approach is an initial BFF. A stateful server-side session reference and one-time authorization-code exchange remain possible future hardening steps; no bearer token is exposed to browser JavaScript.
+The current sealed-cookie approach is an initial BFF. In production, set `ADMIN_PUBLIC_ORIGIN` to the exact browser-visible origin; mutating requests fail closed if it is missing or mismatched. A stateful server-side session reference and one-time authorization-code exchange remain possible future hardening steps; no bearer token is exposed to browser JavaScript.
