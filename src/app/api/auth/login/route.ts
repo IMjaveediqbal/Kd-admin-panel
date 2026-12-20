@@ -63,7 +63,15 @@ export async function POST(request: NextRequest) {
         { status: 403 },
       );
     }
-    await setAdminBffSession(result.access_token, result.expires_at);
+    try {
+      await setAdminBffSession(result.access_token, result.expires_at);
+    } catch (error) {
+      await canonicalApiRequest<unknown>("/api/v1/auth/logout", {
+        method: "POST",
+        accessToken: result.access_token,
+      }).catch(() => undefined);
+      throw error;
+    }
 
     return NextResponse.json(
       { account: result.account, permissions: result.permissions },
