@@ -5,7 +5,9 @@
 ## Principles
 
 - HTTPS only; versioned routes under /api/v1.
-- Backend is authoritative for identity, roles, permissions, dataset state, consent, and Sync.
+- Backend is authoritative for one shared identity, credentials, roles, contributor level, permissions, dataset state, consent, and Sync.
+- Public self-registration creates CONTRIBUTOR only. Promotion changes the same account; contributor level never grants a security role automatically.
+- Admin Panel uses the same account credentials through a server-side BFF/session exchange; no separate AdminUser password domain.
 - Browser never receives service-account credentials or direct database credentials.
 - Stable resource IDs, ISO-8601 UTC timestamps, structured errors, pagination, and correlation IDs.
 - Mutations use idempotency keys where retries could duplicate work.
@@ -16,7 +18,7 @@
 
 | Area | Read operations | Mutations |
 |---|---|---|
-| Session | current administrator, permissions | login/logout, renewal, revocation |
+| Identity/session | current KDA account, roles, permissions, contributor level | shared sign-in/out, authorization-code exchange, renewal, revocation, identity linking |
 | Overview | health, aggregate counts, recent events | — |
 | Contributors | paginated list, detail, consent status | permitted account actions |
 | Dataset | search, record detail, revisions | review/approve/reject with reason |
@@ -25,7 +27,7 @@
 | Storage | usage, integrity status | controlled repair if supported |
 | Analytics | aggregate metrics | export job creation |
 | Audit | filtered, paginated events | — |
-| Administration | admin list, role/permission matrix | invite/disable/role changes by authorized actor |
+| Administration | account search, role/permission matrix, contributor level and quality history | audited role changes, invitation/resend, disablement by authorized actor |
 | Settings | safe configuration view | tightly scoped audited updates |
 
 These are capability requirements. Before implementation, map each to an existing Website route or implement it in the canonical backend. Never invent a frontend endpoint or present a placeholder as live data.
