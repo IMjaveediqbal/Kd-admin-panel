@@ -23,6 +23,14 @@ type RouteContext = {
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     assertSameOrigin(request);
+  } catch {
+    return NextResponse.json(
+      { error: { code: "origin_rejected", message: "Cross-origin request rejected." } },
+      { status: 403 },
+    );
+  }
+
+  try {
     const session = await getAdminBffSession();
     if (!session) {
       return NextResponse.json({ error: { code: "not_authenticated" } }, { status: 401 });
