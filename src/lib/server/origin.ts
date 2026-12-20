@@ -18,7 +18,13 @@ export function assertSameOrigin(request: NextRequest): void {
     }
     if (configuredPublicOrigin) {
       const configured = new URL(configuredPublicOrigin);
-      if (configured.pathname !== "/" || configured.search || configured.hash) {
+      if (
+        configured.pathname !== "/" ||
+        configured.search ||
+        configured.hash ||
+        configured.username ||
+        configured.password
+      ) {
         throw new Error("ADMIN_PUBLIC_ORIGIN must contain only an origin.");
       }
       expectedOrigin = configured.origin;
