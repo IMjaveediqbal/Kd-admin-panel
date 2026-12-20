@@ -1,19 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { canonicalApiRequest, CanonicalApiError } from "@/lib/server/canonical-api";
+import type { AdminAccountSummary } from "@/lib/types/admin-account";
 import { getAdminBffSession } from "@/lib/server/session";
-
-export type AdminAccountSummary = {
-  id: string;
-  email: string | null;
-  username: string | null;
-  display_name: string | null;
-  role: string;
-  contributor_level: number;
-  status: string;
-  mfa_enabled: boolean;
-  created_at: string;
-};
 
 export async function GET(request: NextRequest) {
   const session = await getAdminBffSession();
