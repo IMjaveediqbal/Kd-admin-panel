@@ -33,7 +33,8 @@ Canonical Backend Option B was approved on 2026-12-01. The shared-identity and p
 - [x] Initial Next.js App Router + TypeScript dark dashboard shell.
 - [x] Server-only canonical API transport primitive with HTTPS/origin/path checks, no-store requests, timeouts, and correlation IDs.
 - [x] Strict TypeScript, lint/build scripts, security headers, and environment example.
-- [ ] Dependency lockfile and CI verification.
+- [ ] npm lockfile for reproducible dependency installs.
+- [x] CI lint, typecheck, and production build.
 - [ ] Revalidate and promote Website foundation branch.
 - [x] Initial OpenAPI 3.1 contract baseline drafted (design only; not yet published by a running backend).
 - [ ] Reconcile contract operations against implemented backend routes; add generated typed wrappers and authentication/session integration.
