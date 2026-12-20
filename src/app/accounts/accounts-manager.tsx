@@ -55,6 +55,8 @@ export default function AccountsManager({ actorId, actorRole }: Props) {
         throw new Error(message);
       }
       setAccounts(payload as AdminAccountSummary[]);
+      setTargetRoles({});
+      setReasons({});
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load accounts.");
     } finally {
@@ -75,6 +77,7 @@ export default function AccountsManager({ actorId, actorRole }: Props) {
     const role = targetRoles[account.id] ?? account.role;
     const reason = reasons[account.id]?.trim() ?? "";
     if (role === account.role || reason.length < 5) return;
+    if (!window.confirm(`Change ${account.display_name ?? account.email ?? "this account"} to ${roleLabel(role)}? Its active sessions will be revoked.`)) return;
 
     setSavingId(account.id);
     setError(null);
