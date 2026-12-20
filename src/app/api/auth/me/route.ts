@@ -19,6 +19,7 @@ type CurrentAccount = {
 export async function GET() {
   const session = await getAdminBffSession();
   if (!session) {
+    await clearAdminBffSession();
     return NextResponse.json(
       { error: { code: "not_authenticated", message: "Sign in to continue." } },
       { status: 401, headers: { "Cache-Control": "no-store" } },
