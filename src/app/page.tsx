@@ -4,7 +4,7 @@ import LogoutButton from "@/app/logout-button";
 import { getAdminIdentity } from "@/lib/server/admin-identity";
 
 const modules = [
-  ["Contributors", "Accounts, profiles and access lifecycle"],
+  ["Accounts & roles", "Accounts, profiles and access lifecycle"],
   ["Dataset", "Source records, provenance and curated revisions"],
   ["Validation", "Review queues, decisions and quality control"],
   ["Sync operations", "Queue health, retries and failure investigation"],
@@ -28,7 +28,7 @@ export default async function DashboardPage() {
         <div className="brand"><span className="brand-mark">K</span><div><strong>KDA</strong><small>ADMIN CONSOLE</small></div></div>
         <div className="nav-label">WORKSPACE</div>
         <a className="nav-item active" href="#overview">Overview</a>
-        {modules.map(([name]) => <a className="nav-item" href="#modules" key={name}>{name}</a>)}
+        {modules.map(([name]) => <a className="nav-item" href={name === "Accounts & roles" ? "/accounts" : "#modules"} key={name}>{name}</a>)}
         <div className="sidebar-foot"><span className="status-dot" /> Authenticated canonical account</div>
       </aside>
 
@@ -58,7 +58,7 @@ export default async function DashboardPage() {
           {modules.map(([name, description], index) => (
             <article className="module-card" key={name}>
               <div className="module-top"><span className="module-number">{String(index + 1).padStart(2, "0")}</span><span className="module-state">PLANNED</span></div>
-              <h3>{name}</h3><p>{description}</p><div className="card-foot"><span>API integration pending</span><span aria-hidden="true">↗</span></div>
+              <h3>{name}</h3><p>{description}</p><div className="card-foot">{name === "Accounts & roles" ? <a href="/accounts">Open account directory ↗</a> : <><span>API integration pending</span><span aria-hidden="true">↗</span></>}</div>
             </article>
           ))}
         </div>
