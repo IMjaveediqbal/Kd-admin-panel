@@ -35,12 +35,17 @@ The Admin Panel communicates only through versioned HTTPS APIs. It must not:
 
 The backend owns validation, authorization, state transitions, idempotency, integrity verification, audit logging, and durable acknowledgements.
 
-## 4. Initial roles
+## 4. Shared identity and progressive authorization
 
-- **Admin**: routine operational administration, dataset review, contributor support, monitoring, and permitted exports.
-- **Super Admin**: Admin capabilities plus administrator lifecycle, security-sensitive settings, and platform-wide controls.
+- One canonical person account and credential is used across KDA Android, KD Website, and KDA Admin Panel.
+- Public registration creates only CONTRIBUTOR at contributorLevel 0.
+- Contributor levels represent progress; they never grant permissions.
+- ADMIN promotes the existing account to operational roles. SUPER_ADMIN controls ADMIN appointments and bootstrap-level governance.
+- The Admin Panel is a separate website and deployment. It is not an Android screen.
+- Each application may maintain its own host-only session, but every session resolves to the same canonical identity.
+- The backend checks current roles and permissions on every privileged operation. The Admin Panel does not maintain a second person identity store.
 
-Exact permission matrix must be agreed and enforced by the API before production access is enabled. No public self-registration for privileged roles.
+See [ADR 0002](../decisions/0002-unified-identity-progressive-authorization.md) for the complete role matrix, authority boundaries, SSO/session model, and legacy identity migration rules.
 
 ## 5. Core modules
 
