@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { canonicalApiRequest, CanonicalApiError } from "@/lib/server/canonical-api";
-import { getAdminBffSession } from "@/lib/server/session";
+import { clearAdminBffSession, getAdminBffSession } from "@/lib/server/session";
 
 type CurrentAccount = {
   account: {
@@ -33,6 +33,7 @@ export async function GET() {
     });
   } catch (error) {
     if (error instanceof CanonicalApiError) {
+      if (error.status === 401) await clearAdminBffSession();
       return NextResponse.json(
         { error: { code: error.code, message: error.message, requestId: error.requestId } },
         { status: error.status, headers: { "Cache-Control": "no-store" } },
