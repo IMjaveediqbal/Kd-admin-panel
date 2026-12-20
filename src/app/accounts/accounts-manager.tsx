@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
-import type { AdminAccountSummary } from "@/app/api/admin/accounts/route";
+import type { AdminAccountSummary } from "@/lib/types/admin-account";
 
 type Props = {
   actorId: string;
