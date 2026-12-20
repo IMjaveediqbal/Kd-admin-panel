@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import LogoutButton from "@/app/logout-button";
@@ -58,7 +59,7 @@ export default async function DashboardPage() {
           {modules.map(([name, description], index) => (
             <article className="module-card" key={name}>
               <div className="module-top"><span className="module-number">{String(index + 1).padStart(2, "0")}</span><span className="module-state">PLANNED</span></div>
-              <h3>{name}</h3><p>{description}</p><div className="card-foot">{name === "Accounts & roles" ? <a href="/accounts">Open account directory ↗</a> : <><span>API integration pending</span><span aria-hidden="true">↗</span></>}</div>
+              <h3>{name}</h3><p>{description}</p><div className="card-foot">{name === "Accounts & roles" ? <Link href="/accounts">Open account directory ↗</Link> : <><span>API integration pending</span><span aria-hidden="true">↗</span></>}</div>
             </article>
           ))}
         </div>
