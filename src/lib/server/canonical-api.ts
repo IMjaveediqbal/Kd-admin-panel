@@ -8,6 +8,11 @@ export type CanonicalApiErrorBody = {
     message?: string;
     requestId?: string;
   };
+  detail?: {
+    code?: string;
+    message?: string;
+    requestId?: string;
+  };
 };
 
 export class CanonicalApiError extends Error {
@@ -105,7 +110,7 @@ export async function canonicalApiRequest<T>(
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const errorBody = payload as CanonicalApiErrorBody | null;
-    const error = errorBody?.error;
+    const error = errorBody?.error ?? errorBody?.detail;
     throw new CanonicalApiError(
       response.status,
       typeof error?.code === "string" ? error.code : "CANONICAL_API_ERROR",

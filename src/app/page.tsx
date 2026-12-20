@@ -1,3 +1,8 @@
+import { redirect } from "next/navigation";
+
+import LogoutButton from "@/app/logout-button";
+import { getAdminIdentity } from "@/lib/server/admin-identity";
+
 const modules = [
   ["Contributors", "Accounts, profiles and access lifecycle"],
   ["Dataset", "Source records, provenance and curated revisions"],
@@ -6,11 +11,16 @@ const modules = [
   ["Storage integrity", "Media verification, checksums and retention"],
   ["Analytics & exports", "Governed statistics and dataset releases"],
   ["Audit log", "Administrative and security activity"],
-  ["Settings", "Admin roles, policies and platform configuration"]
+  ["Settings", "Admin roles, policies and platform configuration"],
 ];
 
-export default function DashboardPage() {
-  const apiConfigured = Boolean(process.env.KDA_API_BASE_URL);
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const identity = await getAdminIdentity();
+  if (!identity) redirect("/login");
+  if (!["ADMIN", "SUPER_ADMIN"].includes(identity.account.role)) redirect("/unauthorized");
+  if (!identity.permissions.includes("ACCESS_ADMIN_PANEL")) redirect("/mfa");
 
   return (
     <main className="shell">
@@ -19,13 +29,17 @@ export default function DashboardPage() {
         <div className="nav-label">WORKSPACE</div>
         <a className="nav-item active" href="#overview">Overview</a>
         {modules.map(([name]) => <a className="nav-item" href="#modules" key={name}>{name}</a>)}
-        <div className="sidebar-foot"><span className="status-dot" /> Secure workspace foundation</div>
+        <div className="sidebar-foot"><span className="status-dot" /> Authenticated canonical account</div>
       </aside>
 
       <section className="main">
         <header className="topbar">
-          <div><span className="eyebrow">KH​​OWAR DATASET PLATFORM</span><h1>Platform overview</h1></div>
-          <div className="top-actions"><span className="role-pill">ADMIN CONSOLE</span><span className="avatar">K</span></div>
+          <div><span className="eyebrow">KHOWAR DATASET PLATFORM</span><h1>Platform overview</h1></div>
+          <div className="top-actions">
+            <span className="role-pill">{identity.account.role.replace("_", " ")}</span>
+            <span className="avatar">{(identity.account.display_name ?? "K").slice(0, 1).toUpperCase()}</span>
+            <LogoutButton />
+          </div>
         </header>
 
         <section className="welcome" id="overview">
@@ -34,9 +48,9 @@ export default function DashboardPage() {
         </section>
 
         <section className="connection">
-          <div className="connection-icon">↗</div>
-          <div className="connection-copy"><strong>{apiConfigured ? "API origin configured" : "Canonical API not connected"}</strong><p>{apiConfigured ? "The API address is configured. Authentication and health checks are not yet implemented." : "No production metrics or records are displayed. Connect the approved canonical API after its contract and authentication are ready."}</p></div>
-          <span className={apiConfigured ? "tag configured" : "tag pending"}>{apiConfigured ? "CONFIGURED" : "NOT CONNECTED"}</span>
+          <div className="connection-icon">✓</div>
+          <div className="connection-copy"><strong>Shared identity verified</strong><p>{identity.account.display_name ?? identity.account.username ?? identity.account.email} · One KDA account · Privileged permissions confirmed by the canonical backend.</p></div>
+          <span className="tag configured">AUTHENTICATED</span>
         </section>
 
         <div className="section-heading" id="modules"><div><span className="eyebrow">ADMINISTRATION</span><h2>Platform modules</h2></div><span className="muted">Modules activate as verified API capabilities ship</span></div>
@@ -48,7 +62,7 @@ export default function DashboardPage() {
             </article>
           ))}
         </div>
-        <footer> KDA Admin Panel <span>Independent application · Shared canonical backend · Dark interface</span></footer>
+        <footer>KDA Admin Panel <span>Independent application · Shared canonical backend · Dark interface</span></footer>
       </section>
     </main>
   );
