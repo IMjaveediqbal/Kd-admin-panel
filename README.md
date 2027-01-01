@@ -60,10 +60,10 @@ The current UI is a shell only. It deliberately shows no fabricated production c
 
 ## Local development
 
-Requirements: Node.js 20.11+ and npm.
+Requirements: Node.js 24 LTS (see `.nvmrc`) and npm.
 
 1. Copy .env.example to .env.local when the canonical API origin is ready.
-2. Install dependencies with npm install.
+2. Install the exact locked dependencies with `npm ci`.
 3. Run npm run dev.
 4. Before a pull request, run npm run lint, npm run typecheck, and npm run build.
 
